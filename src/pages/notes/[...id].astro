@@ -16,13 +16,14 @@ interface Props {
 
 const { note } = Astro.props;
 const { data } = note;
-const { Content } = await render(note);
+const { Content, headings } = await render(note);
+const outerDepth = Math.min(...headings.map(({ depth }) => depth));
 ---
 
 <SiteLayout title={data.title} description={data.summary} active="notes">
   <article class="container page reading">
     <a class="text-link back-link" href={pathFor('notes')}><span aria-hidden="true">←</span> 返回笔记</a>
-    <header class="page-heading">
+    <header class="page-heading" id="note-start">
       <div class="note-meta">
         <time datetime={data.date.toISOString().slice(0, 10)}>{displayDate(data.date)}</time>
         <span aria-hidden="true">·</span>
@@ -31,6 +32,18 @@ const { Content } = await render(note);
       <h1>{data.title}</h1>
       <p>{data.summary}</p>
     </header>
-    <div class="prose"><Content /></div>
+    <div class="article-layout">
+      <nav class="article-toc" aria-labelledby="toc-heading">
+        <h2 id="toc-heading">文章目录</h2>
+        <ul>
+          {headings.length ? headings.map(({ depth, slug, text }) => (
+            <li style={`--toc-depth: ${depth - outerDepth}`}>
+              <a href={`#${encodeURIComponent(slug)}`}>{text}</a>
+            </li>
+          )) : <li><a href="#note-start">文章开头</a></li>}
+        </ul>
+      </nav>
+      <div class="prose"><Content /></div>
+    </div>
   </article>
 </SiteLayout>

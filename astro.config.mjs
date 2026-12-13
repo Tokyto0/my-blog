@@ -12,6 +12,6 @@ export default defineConfig({
       remarkPlugins: [remarkMath],
       rehypePlugins: [rehypeKatex],
     }),
-    shikiConfig: { theme: 'github-light' },
+    shikiConfig: { theme: 'one-dark-pro' },
   },
 });

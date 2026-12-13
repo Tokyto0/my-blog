@@ -1,5 +1,5 @@
 export const site = {
-  name: '知行手记',
+  name: 'Tokyto0的个人空间',
   description: '记录计算机学习笔记、项目实践与个人经历。',
   profile: {
     intro: '你好，欢迎来到我的个人博客。我在这里整理计算机学习笔记、记录做过的项目，也留下一些值得回顾的经历。',

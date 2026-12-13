@@ -1,3 +1,5 @@
+import { site } from './site';
+
 export const profileSections = [
   { title: '个人经历', description: '学习、实习与校园活动', path: 'about', anchor: 'experience' },
   { title: '荣誉与奖项', description: '竞赛、奖学金与其他成果', path: 'about', anchor: 'honors' },
@@ -24,7 +26,7 @@ export const projects: {
   linkLabel?: string;
 }[] = [
   {
-    name: '知行手记',
+    name: site.name,
     date: '2026.12',
     description: '一个放学习笔记、个人经历与项目作品的网站。文章用 Markdown 编写，发布时自动生成网页和笔记列表。',
     tags: ['Astro', 'Markdown', 'GitHub Pages'],
