@@ -1,0 +1,23 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import NoteList from '../../components/NoteList.astro';
+import { publishedNotes } from '../../notes';
+
+const notes = await publishedNotes();
+const years = [...new Set(notes.map(({ data }) => data.date.getUTCFullYear()))];
+---
+
+<SiteLayout title="笔记" active="notes">
+  <div class="container page narrow">
+    <header class="page-heading">
+      <h1>笔记</h1>
+      <p>学习过程中写下的解释、例子和问题，按发布日期归档。</p>
+    </header>
+    {years.length ? years.map((year) => (
+      <section class="archive-year" aria-labelledby={`year-${year}`}>
+        <h2 id={`year-${year}`}>{year}</h2>
+        <NoteList notes={notes.filter(({ data }) => data.date.getUTCFullYear() === year)} />
+      </section>
+    )) : <NoteList notes={notes} />}
+  </div>
+</SiteLayout>

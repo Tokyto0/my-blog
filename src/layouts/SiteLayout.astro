@@ -1,0 +1,49 @@
+---
+import '@fontsource/noto-serif-sc/600.css';
+import '../styles/site.css';
+import { pathFor, site } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: string;
+}
+
+const { title, description = site.description, active = '' } = Astro.props;
+const pageTitle = title ? `${title} · ${site.name}` : site.name;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f7f4ec" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="wordmark" href={pathFor()} aria-label={site.name}>
+          <span class="seal" aria-hidden="true">知</span>
+          <span>{site.name}</span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          {site.navigation.map(({ label, path }) => (
+            <a href={pathFor(path)} aria-current={path === active ? 'page' : undefined}>{label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="container site-footer">
+      <a class="footer-name" href={pathFor()}>{site.name}</a>
+      <nav aria-label="页脚导航">
+        <a href={pathFor('notes')}>笔记归档</a>
+        <a href={pathFor('about')}>关于我</a>
+      </nav>
+    </footer>
+  </body>
+</html>

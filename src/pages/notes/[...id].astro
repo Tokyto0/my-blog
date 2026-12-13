@@ -1,0 +1,36 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import 'katex/dist/katex.min.css';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { displayDate, publishedNotes } from '../../notes';
+import { pathFor } from '../../site';
+
+export async function getStaticPaths() {
+  return (await publishedNotes()).map((note) => ({ params: { id: note.id }, props: { note } }));
+}
+
+interface Props {
+  note: CollectionEntry<'notes'>;
+}
+
+const { note } = Astro.props;
+const { data } = note;
+const { Content } = await render(note);
+---
+
+<SiteLayout title={data.title} description={data.summary} active="notes">
+  <article class="container page reading">
+    <a class="text-link back-link" href={pathFor('notes')}><span aria-hidden="true">←</span> 返回笔记</a>
+    <header class="page-heading">
+      <div class="note-meta">
+        <time datetime={data.date.toISOString().slice(0, 10)}>{displayDate(data.date)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{data.topic}</span>
+      </div>
+      <h1>{data.title}</h1>
+      <p>{data.summary}</p>
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+</SiteLayout>
