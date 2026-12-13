@@ -74,7 +74,14 @@ topic: 算法
 
 正文仍从 `src/content/notes/` 和 `src/content/notebooks/` 的中文 Markdown 开始。英文版使用同一个文章或笔记本编号，网址多一段 `/en/`。切换语言时会打开同一篇文章或同一个笔记本。
 
-首次上线前，在仓库的 **Settings → Secrets and variables → Actions → New repository secret** 添加 `OPENAI_API_KEY`。翻译默认使用 `gpt-4.1-mini`，也可以在同一处的 **Variables** 添加 `OPENAI_TRANSLATION_MODEL` 指定别的模型。
+首次使用自动翻译前，在[百度翻译开放平台](https://api.fanyi.baidu.com/)的管理控制台开通 **通用文本翻译 API**（供程序调用的翻译接口），从开发者信息中复制 **APP ID**（开发者的识别编号）和 **密钥**（请求翻译时用来验证身份的凭据）。[百度接入文档](https://fanyi-api.baidu.com/product/113)
+
+打开 [GitHub 仓库的 Actions Secrets](https://github.com/Tokyto0/my-blog/settings/secrets/actions)，用 **New repository secret** 分别添加两条仓库密钥。名称需与表格完全一致，值直接粘贴百度控制台中的内容。
+
+| Name | Secret |
+| --- | --- |
+| `BAIDU_TRANSLATE_APP_ID` | 百度控制台里的 APP ID |
+| `BAIDU_TRANSLATE_SECRET_KEY` | 同一个开发者账号显示的密钥 |
 
 以后把中文文件提交并推送到 `main`，发布流程会翻译新增或正文有变化的文章、笔记本简介和章节名。脚本只把要翻译的文字发给翻译接口。代码、公式和链接从中文源文件保留，草稿也跳过。调整编号、配图或代码时，只要可翻译文字相同，就会复用原译文。
 

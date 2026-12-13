@@ -42,8 +42,8 @@ jobs:
       - name: 自动翻译新增和修改的 Markdown
         run: npm run translate
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_TRANSLATION_MODEL: ${{ vars.OPENAI_TRANSLATION_MODEL }}
+          BAIDU_TRANSLATE_APP_ID: ${{ secrets.BAIDU_TRANSLATE_APP_ID }}
+          BAIDU_TRANSLATE_SECRET_KEY: ${{ secrets.BAIDU_TRANSLATE_SECRET_KEY }}
       - run: npm run build
         env:
           PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
