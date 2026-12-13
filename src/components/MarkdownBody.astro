@@ -1,0 +1,83 @@
+---
+import 'katex/dist/katex.min.css';
+---
+
+<div class="prose" data-markdown-body><slot /></div>
+
+<script>
+  const codeSizes = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const block = target.closest<HTMLElement>('.code-block');
+      const expand = block?.querySelector<HTMLButtonElement>('[data-expand-code]');
+      if (block && expand) updateOverflow(target as HTMLElement, block, expand);
+    }
+  });
+
+  function updateOverflow(pre: HTMLElement, block: HTMLElement, expand: HTMLButtonElement) {
+    const overHeight = pre.scrollHeight - pre.clientHeight > 1;
+    const overWidth = pre.scrollWidth - pre.clientWidth > 1;
+    expand.hidden = block.dataset.expanded !== 'true' && !overHeight && !overWidth;
+    pre.tabIndex = overHeight || overWidth ? 0 : -1;
+    if (expand.hidden && document.activeElement === expand) {
+      block.querySelector<HTMLButtonElement>('[data-copy-code]')?.focus();
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-markdown-body] pre').forEach((pre) => {
+    const code = pre.querySelector('code');
+    if (!code) return;
+
+    const block = document.createElement('div');
+    block.className = 'code-block';
+    const toolbar = document.createElement('div');
+    toolbar.className = 'code-toolbar';
+    const expand = document.createElement('button');
+    expand.type = 'button';
+    expand.textContent = '展开';
+    expand.dataset.expandCode = '';
+    expand.setAttribute('aria-expanded', 'false');
+    expand.setAttribute('aria-label', '展开代码');
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.textContent = '复制';
+    copy.dataset.copyCode = '';
+    copy.setAttribute('aria-label', '复制代码');
+    const status = document.createElement('span');
+    status.className = 'screen-reader-only';
+    status.setAttribute('role', 'status');
+
+    pre.before(block);
+    pre.setAttribute('aria-label', '代码');
+    toolbar.append(expand, copy, status);
+    block.append(toolbar, pre);
+
+    expand.addEventListener('click', () => {
+      const expanded = block.dataset.expanded !== 'true';
+      block.dataset.expanded = String(expanded);
+      expand.textContent = expanded ? '收起' : '展开';
+      expand.setAttribute('aria-label', expanded ? '收起代码' : '展开代码');
+      expand.setAttribute('aria-expanded', String(expanded));
+      updateOverflow(pre, block, expand);
+    });
+
+    let resetLabel: number | undefined;
+    copy.addEventListener('click', async () => {
+      clearTimeout(resetLabel);
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        copy.textContent = '已复制';
+        status.textContent = '代码已复制到剪贴板。';
+      } catch {
+        copy.textContent = '复制失败';
+        status.textContent = '无法访问剪贴板，可以选中代码手动复制。';
+      }
+      resetLabel = window.setTimeout(() => {
+        copy.textContent = '复制';
+        status.textContent = '';
+      }, 2400);
+    });
+
+    updateOverflow(pre, block, expand);
+    codeSizes.observe(pre);
+  });
+</script>

@@ -1,0 +1,38 @@
+---
+import { render } from 'astro:content';
+import MarkdownBody from '../../components/MarkdownBody.astro';
+import NoteList from '../../components/NoteList.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { noteLibrary, type Notebook } from '../../notes';
+import { pathFor } from '../../site';
+
+export async function getStaticPaths() {
+  const { notebookList } = await noteLibrary();
+  return notebookList.map((notebook) => ({ params: { id: notebook.entry.id }, props: { notebook } }));
+}
+
+interface Props {
+  notebook: Notebook;
+}
+
+const { notebook } = Astro.props;
+const { entry, chapters } = notebook;
+const { Content } = await render(entry);
+---
+
+<SiteLayout title={entry.data.title} description={entry.data.summary} active="notes">
+  <div class="container page narrow">
+    <a class="text-link back-link" href={pathFor('notes')}><span aria-hidden="true">←</span> 返回笔记</a>
+    <header class="page-heading">
+      <h1>{entry.data.title}</h1>
+      <p>{entry.data.summary}</p>
+    </header>
+    {entry.body?.trim() && <div class="notebook-description"><MarkdownBody><Content /></MarkdownBody></div>}
+    {chapters.map(({ id, title, notes }) => (
+      <section class="archive-section notebook-chapter" aria-labelledby={`chapter-${id}`}>
+        <h2 id={`chapter-${id}`}>{title}</h2>
+        <NoteList notes={notes} />
+      </section>
+    ))}
+  </div>
+</SiteLayout>

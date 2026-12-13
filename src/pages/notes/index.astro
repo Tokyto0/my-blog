@@ -1,9 +1,10 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import NoteList from '../../components/NoteList.astro';
-import { publishedNotes } from '../../notes';
+import { noteLibrary, notebookPath } from '../../notes';
 
-const notes = await publishedNotes();
+const { notes: allNotes, notebookList } = await noteLibrary();
+const notes = allNotes.filter(({ data }) => !data.notebook);
 const years = [...new Set(notes.map(({ data }) => data.date.getUTCFullYear()))];
 ---
 
@@ -11,13 +12,33 @@ const years = [...new Set(notes.map(({ data }) => data.date.getUTCFullYear()))];
   <div class="container page narrow">
     <header class="page-heading">
       <h1>笔记</h1>
-      <p>学习过程中写下的解释、例子和问题，按发布日期归档。</p>
+      <p>按章节串起来的笔记本，以及按发布日期归档的单篇文章。</p>
     </header>
-    {years.length ? years.map((year) => (
-      <section class="archive-year" aria-labelledby={`year-${year}`}>
-        <h2 id={`year-${year}`}>{year}</h2>
-        <NoteList notes={notes.filter(({ data }) => data.date.getUTCFullYear() === year)} />
-      </section>
-    )) : <NoteList notes={notes} />}
+    <section class="archive-section" aria-labelledby="notebooks-heading">
+      <h2 id="notebooks-heading">笔记本</h2>
+      {notebookList.length ? (
+        <ul class="notebook-list">
+          {notebookList.map(({ entry, chapters }) => (
+            <li>
+              <a href={notebookPath(entry.id)}>
+                <h3>{entry.data.title}</h3>
+                <p>{entry.data.summary}</p>
+                <span class="notebook-count">{chapters.reduce((count, chapter) => count + chapter.notes.length, 0)} 篇文章</span>
+                <span class="row-arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : <p class="empty-message">还没有笔记本。</p>}
+    </section>
+    <section class="archive-section" aria-labelledby="standalone-heading">
+      <h2 id="standalone-heading">单篇文章</h2>
+      {years.length ? years.map((year) => (
+        <section class="archive-year" aria-labelledby={`year-${year}`}>
+          <h3 id={`year-${year}`} class="archive-year-label">{year}</h3>
+          <NoteList notes={notes.filter(({ data }) => data.date.getUTCFullYear() === year)} headingLevel="h4" />
+        </section>
+      )) : <NoteList notes={notes} />}
+    </section>
   </div>
 </SiteLayout>

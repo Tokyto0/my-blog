@@ -4,9 +4,10 @@ import { displayDate, notePath } from '../notes';
 
 interface Props {
   notes: CollectionEntry<'notes'>[];
+  headingLevel?: 'h3' | 'h4';
 }
 
-const { notes } = Astro.props;
+const { notes, headingLevel: NoteHeading = 'h3' } = Astro.props;
 ---
 
 {notes.length ? (
@@ -19,7 +20,7 @@ const { notes } = Astro.props;
             <span aria-hidden="true">·</span>
             <span>{data.topic}</span>
           </div>
-          <h3>{data.title}</h3>
+          <NoteHeading class="note-title">{data.title}</NoteHeading>
           <p>{data.summary}</p>
           <span class="row-arrow" aria-hidden="true">↗</span>
         </a>

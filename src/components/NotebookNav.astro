@@ -1,0 +1,31 @@
+---
+import { notePath, notebookPath, type Notebook } from '../notes';
+import { pathFor } from '../site';
+
+interface Props {
+  notebook: Notebook;
+  currentId: string;
+}
+
+const { notebook, currentId } = Astro.props;
+---
+
+<nav class="notebook-nav" aria-label={`${notebook.entry.data.title}章节目录`}>
+  <div class="notebook-breadcrumb">
+    <a href={pathFor('notes')}>笔记</a>
+    <span aria-hidden="true">/</span>
+    <a href={notebookPath(notebook.entry.id)}>{notebook.entry.data.title}</a>
+  </div>
+  {notebook.chapters.filter(({ notes }) => notes.length).map(({ title, notes }) => (
+    <details open={notes.some(({ id }) => id === currentId)}>
+      <summary>{title}</summary>
+      <ul>
+        {notes.map(({ id, data }) => (
+          <li>
+            <a href={notePath(id)} aria-current={id === currentId ? 'page' : undefined}>{data.title}</a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  ))}
+</nav>
