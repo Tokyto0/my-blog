@@ -1,6 +1,8 @@
 ---
 title: 查找算法入门
 summary: 从逐个检查开始，再看有序数据怎样让查找更快。
+category: 数据结构与算法
+tint: moss
 chapters:
   - id: basics
     title: 查找基础

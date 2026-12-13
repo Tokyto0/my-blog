@@ -1,0 +1,30 @@
+---
+import Home from '../index.astro';
+import About from '../about.astro';
+import Projects from '../projects.astro';
+import Notes from '../notes/index.astro';
+import Note from '../notes/[...id].astro';
+import Notebook from '../notebooks/[id].astro';
+import { noteLibrary } from '../../notes';
+
+export async function getStaticPaths() {
+  const { notes, notebooks, notebookList } = await noteLibrary();
+  return [
+    ...[undefined, 'about', 'projects', 'notes'].map((page) => ({ params: { page }, props: {} })),
+    ...notes.map((note) => ({
+      params: { page: 'notes/' + note.id },
+      props: { note, notebook: note.data.notebook ? notebooks.get(note.data.notebook.id.id) : undefined },
+    })),
+    ...notebookList.map((notebook) => ({ params: { page: 'notebooks/' + notebook.entry.id }, props: { notebook } })),
+  ];
+}
+
+const { note, notebook } = Astro.props;
+const page = Astro.params.page;
+---
+
+{note ? <Note note={note} notebook={notebook} /> :
+  notebook ? <Notebook notebook={notebook} /> :
+  page === 'notes' ? <Notes /> :
+  page === 'about' ? <About /> :
+  page === 'projects' ? <Projects /> : <Home />}

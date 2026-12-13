@@ -1,6 +1,6 @@
 ---
-import { notePath, notebookPath, type Notebook } from '../notes';
-import { pathFor } from '../site';
+import { englishNotebooksById, englishNotesById, notePath, notebookPath, type Notebook } from '../notes';
+import { localeFor, pathFor } from '../site';
 
 interface Props {
   notebook: Notebook;
@@ -8,21 +8,26 @@ interface Props {
 }
 
 const { notebook, currentId } = Astro.props;
+const locale = localeFor(Astro.url.pathname);
+const en = locale === 'en';
+const [englishNotes, englishNotebooks] = await Promise.all([englishNotesById(locale), englishNotebooksById(locale)]);
+const copy = englishNotebooks.get(notebook.entry.id);
+const name = copy?.title ?? notebook.entry.data.title;
 ---
 
-<nav class="notebook-nav" aria-label={`${notebook.entry.data.title}章节目录`}>
+<nav class="notebook-nav" aria-label={en ? name + ' chapters' : name + '章节目录'}>
   <div class="notebook-breadcrumb">
-    <a href={pathFor('notes')}>笔记</a>
+    <a href={pathFor('notes', locale)}>{en ? 'Notes' : '笔记'}</a>
     <span aria-hidden="true">/</span>
-    <a href={notebookPath(notebook.entry.id)}>{notebook.entry.data.title}</a>
+    <a href={notebookPath(notebook.entry.id, locale)}>{name}</a>
   </div>
-  {notebook.chapters.filter(({ notes }) => notes.length).map(({ title, notes }) => (
+  {notebook.chapters.filter(({ notes }) => notes.length).map(({ id, title, notes }) => (
     <details open={notes.some(({ id }) => id === currentId)}>
-      <summary>{title}</summary>
+      <summary>{copy?.chapters.find((chapter) => chapter.id === id)?.title ?? title}</summary>
       <ul>
         {notes.map(({ id, data }) => (
           <li>
-            <a href={notePath(id)} aria-current={id === currentId ? 'page' : undefined}>{data.title}</a>
+            <a href={notePath(id, locale)} aria-current={id === currentId ? 'page' : undefined}>{englishNotes.get(id)?.title ?? data.title}</a>
           </li>
         ))}
       </ul>

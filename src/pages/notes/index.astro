@@ -1,42 +1,32 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import NoteList from '../../components/NoteList.astro';
-import { noteLibrary, notebookPath } from '../../notes';
+import NotebookShelf from '../../components/NotebookShelf.astro';
+import { noteLibrary } from '../../notes';
+import { localeFor } from '../../site';
 
+const en = localeFor(Astro.url.pathname) === 'en';
 const { notes: allNotes, notebookList } = await noteLibrary();
 const notes = allNotes.filter(({ data }) => !data.notebook);
 const years = [...new Set(notes.map(({ data }) => data.date.getUTCFullYear()))];
 ---
 
-<SiteLayout title="笔记" active="notes">
-  <div class="container page narrow">
+<SiteLayout title={en ? 'Notes' : '笔记'} active="notes">
+  <div class="container page notes-library">
     <header class="page-heading">
-      <h1>笔记</h1>
-      <p>按章节串起来的笔记本，以及按发布日期归档的单篇文章。</p>
+      <h1>{en ? 'Notes' : '笔记'}</h1>
+      <p>{en ? 'Study notebooks to read in order, and stand-alone notes to dip into.' : '按章节串起来的笔记本，以及按发布日期归档的单篇文章。'}</p>
     </header>
     <section class="archive-section" aria-labelledby="notebooks-heading">
-      <h2 id="notebooks-heading">笔记本</h2>
-      {notebookList.length ? (
-        <ul class="notebook-list">
-          {notebookList.map(({ entry, chapters }) => (
-            <li>
-              <a href={notebookPath(entry.id)}>
-                <h3>{entry.data.title}</h3>
-                <p>{entry.data.summary}</p>
-                <span class="notebook-count">{chapters.reduce((count, chapter) => count + chapter.notes.length, 0)} 篇文章</span>
-                <span class="row-arrow" aria-hidden="true">↗</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : <p class="empty-message">还没有笔记本。</p>}
+      <h2 id="notebooks-heading">{en ? 'Notebooks' : '笔记本'}</h2>
+      <NotebookShelf notebooks={notebookList} />
     </section>
     <section class="archive-section" aria-labelledby="standalone-heading">
-      <h2 id="standalone-heading">单篇文章</h2>
+      <h2 id="standalone-heading">{en ? 'Stand-alone notes' : '单篇文章'}</h2>
       {years.length ? years.map((year) => (
         <section class="archive-year" aria-labelledby={`year-${year}`}>
           <h3 id={`year-${year}`} class="archive-year-label">{year}</h3>
-          <NoteList notes={notes.filter(({ data }) => data.date.getUTCFullYear() === year)} headingLevel="h4" />
+          <NoteList notes={notes.filter(({ data }) => data.date.getUTCFullYear() === year)} headingLevel="h4" gallery />
         </section>
       )) : <NoteList notes={notes} />}
     </section>

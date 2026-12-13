@@ -1,5 +1,7 @@
 node_modules/
 .astro/
+.translated/
+.translation-store.json
 dist/
 .env
 .env.*

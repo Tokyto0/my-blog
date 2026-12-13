@@ -1,11 +1,11 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { render } from 'astro:content';
+import { getEntry, render } from 'astro:content';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import MarkdownBody from '../../components/MarkdownBody.astro';
 import NotebookNav from '../../components/NotebookNav.astro';
-import { displayDate, noteLibrary, notePath, notebookPath, type Notebook } from '../../notes';
-import { pathFor } from '../../site';
+import { displayDate, englishNotesById, noteLibrary, notePath, notebookPath, type Notebook } from '../../notes';
+import { assetPath, localeFor, pathFor } from '../../site';
 
 export async function getStaticPaths() {
   const { notes, notebooks } = await noteLibrary();
@@ -21,8 +21,13 @@ interface Props {
 }
 
 const { note, notebook } = Astro.props;
-const { data } = note;
-const { Content, headings } = await render(note);
+const locale = localeFor(Astro.url.pathname);
+const en = locale === 'en';
+const translated = en ? await getEntry('englishNotes', note.id) : undefined;
+const english = await englishNotesById(locale);
+const article = translated ?? note;
+const { data } = article;
+const { Content, headings } = await render(article);
 const outerDepth = headings.length ? Math.min(...headings.map(({ depth }) => depth)) : 0;
 const orderedNotes = notebook?.chapters.flatMap(({ notes }) => notes) ?? [];
 const currentIndex = orderedNotes.findIndex(({ id }) => id === note.id);
@@ -34,10 +39,11 @@ const next = currentIndex >= 0 ? orderedNotes[currentIndex + 1] : undefined;
   <div class:list={['container', 'page', 'note-shell', { 'with-notebook': notebook }]}>
     {notebook && <NotebookNav notebook={notebook} currentId={note.id} />}
     <article class="reading">
-      <a class="text-link back-link" href={notebook ? notebookPath(notebook.entry.id) : pathFor('notes')}>
-        <span aria-hidden="true">←</span> {notebook ? '返回笔记本' : '返回笔记'}
+      <a class="text-link back-link" href={notebook ? notebookPath(notebook.entry.id, locale) : pathFor('notes', locale)}>
+        <span aria-hidden="true">←</span> {notebook ? (en ? 'Back to notebook' : '返回笔记本') : (en ? 'Back to notes' : '返回笔记')}
       </a>
-      <header class="page-heading" id="note-start">
+      {en && !translated && <p class="translation-notice">English translation is pending. The original Chinese note is shown below.</p>}
+      <header class="page-heading" id="note-start" lang={en && !translated ? 'zh-CN' : undefined}>
         <div class="note-meta">
           <time datetime={data.date.toISOString().slice(0, 10)}>{displayDate(data.date)}</time>
           <span aria-hidden="true">·</span>
@@ -45,24 +51,25 @@ const next = currentIndex >= 0 ? orderedNotes[currentIndex + 1] : undefined;
         </div>
         <h1>{data.title}</h1>
         <p>{data.summary}</p>
+        {note.data.cover && <img class="article-cover" src={assetPath(note.data.cover)} alt="" decoding="async" />}
       </header>
       <div class="article-layout">
         <nav class="article-toc" aria-labelledby="toc-heading">
-          <h2 id="toc-heading">文章目录</h2>
+          <h2 id="toc-heading">{en ? 'On this page' : '文章目录'}</h2>
           <ul>
             {headings.length ? headings.map(({ depth, slug, text }) => (
               <li style={`--toc-depth: ${depth - outerDepth}`}>
                 <a href={`#${encodeURIComponent(slug)}`}>{text}</a>
               </li>
-            )) : <li><a href="#note-start">文章开头</a></li>}
+          )) : <li><a href="#note-start">{en ? 'Start of note' : '文章开头'}</a></li>}
           </ul>
         </nav>
-        <MarkdownBody><Content /></MarkdownBody>
+        <MarkdownBody lang={en && !translated ? 'zh-CN' : undefined}><Content /></MarkdownBody>
       </div>
       {(previous || next) && (
-        <nav class="notebook-pagination" aria-label="笔记本上一篇和下一篇">
-          {previous && <a rel="prev" href={notePath(previous.id)}><span>← 上一篇</span>{previous.data.title}</a>}
-          {next && <a rel="next" href={notePath(next.id)}><span>下一篇 →</span>{next.data.title}</a>}
+        <nav class="notebook-pagination" aria-label={en ? 'Notebook reading order' : '笔记本上一篇和下一篇'}>
+          {previous && <a rel="prev" href={notePath(previous.id, locale)}><span>{en ? '← Previous' : '← 上一篇'}</span>{english.get(previous.id)?.title ?? previous.data.title}</a>}
+          {next && <a rel="next" href={notePath(next.id, locale)}><span>{en ? 'Next →' : '下一篇 →'}</span>{english.get(next.id)?.title ?? next.data.title}</a>}
         </nav>
       )}
     </article>
