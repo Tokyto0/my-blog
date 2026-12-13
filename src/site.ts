@@ -13,41 +13,12 @@ export const site = {
   ],
 };
 
-const englishSite = {
-  name: "Tokyto0’s Space",
-  description: 'Computer science notes, projects, and personal milestones.',
-  profile: {
-    intro: 'Welcome to my personal blog. I keep my computer science notes, projects, and milestones here.',
-    about: 'I like to write down what I learn and then try it out in code. This site holds those notes, projects, and work in progress.',
-  },
-  navigation: [
-    { label: 'Home', path: '' },
-    { label: 'Notes', path: 'notes' },
-    { label: 'About', path: 'about' },
-    { label: 'Projects', path: 'projects' },
-  ],
-};
-
-export type Locale = 'zh' | 'en';
-
 function basePath() {
   return import.meta.env.BASE_URL.replace(/\/$/, '');
 }
 
-export function routeWithoutLocale(pathname: string) {
-  return pathname.slice(basePath().length).replace(/^\/+|\/+$/g, '').replace(/^en(?:\/|$)/, '');
-}
-
-export function localeFor(pathname: string): Locale {
-  return /^\/en(?:\/|$)/.test(pathname.slice(basePath().length)) ? 'en' : 'zh';
-}
-
-export function siteFor(locale: Locale) {
-  return locale === 'en' ? englishSite : site;
-}
-
-export function pathFor(path = '', locale: Locale = 'zh') {
-  const prefix = basePath() + (locale === 'en' ? '/en' : '');
+export function pathFor(path = '') {
+  const prefix = basePath();
   const segment = path.replace(/^\/+|\/+$/g, '');
   return segment ? prefix + '/' + segment + '/' : prefix + '/';
 }

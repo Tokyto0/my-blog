@@ -1,37 +1,33 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { localeFor, pathFor } from '../site';
+import { pathFor } from '../site';
 import { projects } from '../profile';
-
-const locale = localeFor(Astro.url.pathname);
-const en = locale === 'en';
-const titleText = en ? 'Projects' : '项目作品';
 ---
 
-<SiteLayout title={titleText} active="projects">
+<SiteLayout title="项目" active="projects">
   <div class="container page narrow">
     <header class="page-heading">
-      <h1>{titleText}</h1>
-      <p>{en ? 'Tools and projects I have built, and the problems they solve.' : '做过的工具和实践项目，以及它们各自解决的问题。'}</p>
+      <h1>项目作品</h1>
+      <p>做过的工具和实践项目，以及它们各自解决的问题。</p>
     </header>
     {projects.length ? (
       <ul class="project-list">
-        {projects.map(({ name, nameEn, date, description, descriptionEn, tags, link, linkLabel, linkLabelEn }) => (
+        {projects.map(({ name, date, description, tags, link, linkLabel }) => (
           <li>
             <span class="entry-date">{date}</span>
-            <h2>{en ? nameEn ?? name : name}</h2>
-            <p>{en ? descriptionEn ?? description : description}</p>
-            <ul class="tags" aria-label={en ? 'Technologies' : '使用的技术'}>
+            <h2>{name}</h2>
+            <p>{description}</p>
+            <ul class="tags" aria-label="使用的技术">
               {tags.map((tag) => <li>{tag}</li>)}
             </ul>
             {link !== undefined && (
-              <a class="text-link" href={/^https?:\/\//i.test(link) ? link : pathFor(link, locale)}>
-                {en ? linkLabelEn ?? 'View project' : linkLabel ?? '查看项目'} <span class="arrow" aria-hidden="true">→</span>
+              <a class="text-link" href={/^https?:\/\//i.test(link) ? link : pathFor(link)}>
+                {linkLabel ?? '查看项目'} <span class="arrow" aria-hidden="true">→</span>
               </a>
             )}
           </li>
         ))}
       </ul>
-    ) : <p class="empty-message">{en ? 'No projects listed yet.' : '项目记录待补充。'}</p>}
+    ) : <p class="empty-message">项目记录待补充。</p>}
   </div>
 </SiteLayout>

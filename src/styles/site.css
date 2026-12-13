@@ -124,7 +124,6 @@ a:focus-visible { outline: 2px solid var(--rust); outline-offset: 5px; }
 }
 
 .site-nav a[aria-current='page'], .site-nav a:hover { color: var(--rust); }
-.site-nav .language-link { color: var(--forest); font-weight: 600; }
 .site-nav a:is(:hover, :focus-visible, [aria-current='page'])::after,
 .text-link:is(:hover, :focus-visible)::after { transform: scaleX(1); }
 
@@ -390,7 +389,6 @@ a:focus-visible { outline: 2px solid var(--rust); outline-offset: 5px; }
 .note-gallery .has-cover .row-arrow { top: auto; right: .7rem; bottom: .8rem; }
 .note-gallery .note-title { overflow-wrap: anywhere; }
 .article-cover { display: block; width: 100%; max-height: 23rem; margin-top: 1.25rem; object-fit: cover; }
-.translation-notice { margin: 0 0 .75rem; padding: .45rem .65rem; border-inline-start: 2px solid var(--forest); color: var(--soft-ink); font-size: .85rem; }
 
 .timeline { margin-top: .8rem; }
 

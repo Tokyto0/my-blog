@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { displayDate, englishNotesById, notePath } from '../notes';
-import { assetPath, localeFor } from '../site';
+import { displayDate, notePath } from '../notes';
+import { assetPath } from '../site';
 
 interface Props {
   notes: CollectionEntry<'notes'>[];
@@ -10,35 +10,30 @@ interface Props {
 }
 
 const { notes, headingLevel: NoteHeading = 'h3', gallery = false } = Astro.props;
-const locale = localeFor(Astro.url.pathname);
-const english = await englishNotesById(locale);
 ---
 
 {notes.length ? (
   <ul class:list={['note-list', { 'note-gallery': gallery }]}>
-    {notes.map(({ id, data }) => {
-      const copy = english.get(id);
-      return (
-        <li class:list={{ 'has-cover': data.cover }}>
-          <a class="note-link" href={notePath(id, locale)} lang={locale === 'en' && !copy ? 'zh-CN' : undefined}>
-            {data.cover && <span class="note-cover"><img src={assetPath(data.cover)} alt="" loading="lazy" decoding="async" /></span>}
-            <div class="note-preview-copy">
-              <NoteHeading class="note-title">{copy?.title ?? data.title}</NoteHeading>
-              {data.cover && (
-                <>
-                  <p>{copy?.summary ?? data.summary}</p>
-                  <div class="note-meta">
-                    <time datetime={data.date.toISOString().slice(0, 10)}>{displayDate(data.date)}</time>
-                    <span aria-hidden="true">·</span>
-                    <span>{copy?.topic ?? data.topic}</span>
-                  </div>
-                </>
-              )}
-            </div>
-            <span class="row-arrow" aria-hidden="true">↗</span>
-          </a>
-        </li>
-      );
-    })}
+    {notes.map(({ id, data }) => (
+      <li class:list={{ 'has-cover': data.cover }}>
+        <a class="note-link" href={notePath(id)}>
+          {data.cover && <span class="note-cover"><img src={assetPath(data.cover)} alt="" loading="lazy" decoding="async" /></span>}
+          <div class="note-preview-copy">
+            <NoteHeading class="note-title">{data.title}</NoteHeading>
+            {data.cover && (
+              <>
+                <p>{data.summary}</p>
+                <div class="note-meta">
+                  <time datetime={data.date.toISOString().slice(0, 10)}>{displayDate(data.date)}</time>
+                  <span aria-hidden="true">·</span>
+                  <span>{data.topic}</span>
+                </div>
+              </>
+            )}
+          </div>
+          <span class="row-arrow" aria-hidden="true">↗</span>
+        </a>
+      </li>
+    ))}
   </ul>
-) : <p class="empty-message">{locale === 'en' ? 'No notes published yet.' : '还没有发布笔记。'}</p>}
+) : <p class="empty-message">还没有发布笔记。</p>}

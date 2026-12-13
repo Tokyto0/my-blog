@@ -1,15 +1,8 @@
 ---
 import 'katex/dist/katex.min.css';
-import { localeFor } from '../site';
-
-interface Props {
-  lang?: string;
-}
-
-const en = localeFor(Astro.url.pathname) === 'en';
 ---
 
-<div class="prose" data-markdown-body={en ? 'en' : 'zh'} lang={Astro.props.lang}><slot /></div>
+<div class="prose" data-markdown-body><slot /></div>
 
 <script>
   const codeSizes = new ResizeObserver((entries) => {
@@ -33,7 +26,6 @@ const en = localeFor(Astro.url.pathname) === 'en';
   document.querySelectorAll<HTMLElement>('[data-markdown-body] pre').forEach((pre) => {
     const code = pre.querySelector('code');
     if (!code) return;
-    const en = pre.closest<HTMLElement>('[data-markdown-body]')?.dataset.markdownBody === 'en';
 
     const block = document.createElement('div');
     block.className = 'code-block';
@@ -41,29 +33,29 @@ const en = localeFor(Astro.url.pathname) === 'en';
     toolbar.className = 'code-toolbar';
     const expand = document.createElement('button');
     expand.type = 'button';
-    expand.textContent = en ? 'Expand' : '展开';
+    expand.textContent = '展开';
     expand.dataset.expandCode = '';
     expand.setAttribute('aria-expanded', 'false');
-    expand.setAttribute('aria-label', en ? 'Expand code' : '展开代码');
+    expand.setAttribute('aria-label', '展开代码');
     const copy = document.createElement('button');
     copy.type = 'button';
-    copy.textContent = en ? 'Copy' : '复制';
+    copy.textContent = '复制';
     copy.dataset.copyCode = '';
-    copy.setAttribute('aria-label', en ? 'Copy code' : '复制代码');
+    copy.setAttribute('aria-label', '复制代码');
     const status = document.createElement('span');
     status.className = 'screen-reader-only';
     status.setAttribute('role', 'status');
 
     pre.before(block);
-    pre.setAttribute('aria-label', en ? 'Code' : '代码');
+    pre.setAttribute('aria-label', '代码');
     toolbar.append(expand, copy, status);
     block.append(toolbar, pre);
 
     expand.addEventListener('click', () => {
       const expanded = block.dataset.expanded !== 'true';
       block.dataset.expanded = String(expanded);
-      expand.textContent = expanded ? (en ? 'Collapse' : '收起') : (en ? 'Expand' : '展开');
-      expand.setAttribute('aria-label', expanded ? (en ? 'Collapse code' : '收起代码') : (en ? 'Expand code' : '展开代码'));
+      expand.textContent = expanded ? '收起' : '展开';
+      expand.setAttribute('aria-label', expanded ? '收起代码' : '展开代码');
       expand.setAttribute('aria-expanded', String(expanded));
       updateOverflow(pre, block, expand);
     });
@@ -73,14 +65,14 @@ const en = localeFor(Astro.url.pathname) === 'en';
       clearTimeout(resetLabel);
       try {
         await navigator.clipboard.writeText(code.textContent ?? '');
-        copy.textContent = en ? 'Copied' : '已复制';
-        status.textContent = en ? 'Code copied to the clipboard.' : '代码已复制到剪贴板。';
+        copy.textContent = '已复制';
+        status.textContent = '代码已复制到剪贴板。';
       } catch {
-        copy.textContent = en ? 'Copy failed' : '复制失败';
-        status.textContent = en ? 'Clipboard unavailable. Select the code to copy it manually.' : '无法访问剪贴板，可以选中代码手动复制。';
+        copy.textContent = '复制失败';
+        status.textContent = '无法访问剪贴板，可以选中代码手动复制。';
       }
       resetLabel = window.setTimeout(() => {
-        copy.textContent = en ? 'Copy' : '复制';
+        copy.textContent = '复制';
         status.textContent = '';
       }, 2400);
     });

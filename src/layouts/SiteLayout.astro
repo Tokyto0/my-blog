@@ -1,7 +1,7 @@
 ---
 import '@fontsource/noto-serif-sc/600.css';
 import '../styles/site.css';
-import { localeFor, pathFor, routeWithoutLocale, siteFor } from '../site';
+import { pathFor, site } from '../site';
 
 interface Props {
   title?: string;
@@ -9,47 +9,40 @@ interface Props {
   active?: string;
 }
 
-const locale = localeFor(Astro.url.pathname);
-const en = locale === 'en';
-const site = siteFor(locale);
-const route = routeWithoutLocale(Astro.url.pathname);
 const { title, description = site.description, active = '' } = Astro.props;
 const pageTitle = title ? `${title} · ${site.name}` : site.name;
 ---
 
 <!doctype html>
-<html lang={en ? 'en' : 'zh-CN'}>
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f7f4ec" />
-    <link rel="alternate" hreflang="zh-CN" href={pathFor(route, 'zh')} />
-    <link rel="alternate" hreflang="en" href={pathFor(route, 'en')} />
     <title>{pageTitle}</title>
   </head>
   <body>
-    <a class="skip-link" href="#main">{en ? 'Skip to content' : '跳到正文'}</a>
+    <a class="skip-link" href="#main">跳到正文</a>
     <header class="site-header">
       <div class="container header-inner">
-        <a class="wordmark" href={pathFor('', locale)} aria-label={site.name}>
+        <a class="wordmark" href={pathFor()} aria-label={site.name}>
           <span class="seal" aria-hidden="true">T</span>
           <span>{site.name}</span>
         </a>
-        <nav class="site-nav" aria-label={en ? 'Main navigation' : '主导航'}>
+        <nav class="site-nav" aria-label="主导航">
           {site.navigation.map(({ label, path }) => (
-            <a href={pathFor(path, locale)} aria-current={path === active ? 'page' : undefined}>{label}</a>
+            <a href={pathFor(path)} aria-current={path === active ? 'page' : undefined}>{label}</a>
           ))}
-          <a class="language-link" href={pathFor(route, en ? 'zh' : 'en')} lang={en ? 'zh-CN' : 'en'} hreflang={en ? 'zh-CN' : 'en'}>{en ? '中文' : 'English'}</a>
         </nav>
       </div>
     </header>
     <main id="main"><slot /></main>
     <footer class="container site-footer">
-      <a class="footer-name" href={pathFor('', locale)}>{site.name}</a>
-      <nav aria-label={en ? 'Footer navigation' : '页脚导航'}>
-        <a href={pathFor('notes', locale)}>{en ? 'Notes archive' : '笔记归档'}</a>
-        <a href={pathFor('about', locale)}>{en ? 'About me' : '关于我'}</a>
+      <a class="footer-name" href={pathFor()}>{site.name}</a>
+      <nav aria-label="页脚导航">
+        <a href={pathFor('notes')}>笔记归档</a>
+        <a href={pathFor('about')}>关于我</a>
       </nav>
     </footer>
   </body>

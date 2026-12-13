@@ -1,18 +1,15 @@
 ---
-import { englishNotebooksById, notebookPath, type Notebook } from '../notes';
-import { assetPath, localeFor } from '../site';
+import { notebookPath, type Notebook } from '../notes';
+import { assetPath } from '../site';
 
 interface Props {
   notebooks: Notebook[];
 }
 
 const { notebooks } = Astro.props;
-const locale = localeFor(Astro.url.pathname);
-const en = locale === 'en';
-const english = await englishNotebooksById(locale);
 const groups = new Map<string, Notebook[]>();
 for (const notebook of notebooks) {
-  const category = english.get(notebook.entry.id)?.category ?? notebook.entry.data.category ?? (en ? 'Study notebooks' : '学习笔记');
+  const category = notebook.entry.data.category ?? '学习笔记';
   if (!groups.has(category)) groups.set(category, []);
   groups.get(category)!.push(notebook);
 }
@@ -24,25 +21,22 @@ for (const notebook of notebooks) {
       <section class="shelf-group">
         <h3>{category}</h3>
         <ul class="bookshelf">
-          {notebooks.map(({ entry }) => {
-            const copy = english.get(entry.id) ?? entry.data;
-            return (
-              <li>
-                <a class:list={['shelf-book', 'book-' + entry.data.tint]} href={notebookPath(entry.id, locale)}>
-                  <div class="book-jacket">
-                    <div class="book-cover">
-                      {entry.data.cover && <img src={assetPath(entry.data.cover)} alt="" loading="lazy" decoding="async" />}
-                      <strong>{copy.title}</strong>
-                      {!entry.data.cover && <span class="book-emblem" aria-hidden="true"></span>}
-                    </div>
+          {notebooks.map(({ entry }) => (
+            <li>
+              <a class:list={['shelf-book', 'book-' + entry.data.tint]} href={notebookPath(entry.id)}>
+                <div class="book-jacket">
+                  <div class="book-cover">
+                    {entry.data.cover && <img src={assetPath(entry.data.cover)} alt="" loading="lazy" decoding="async" />}
+                    <strong>{entry.data.title}</strong>
+                    {!entry.data.cover && <span class="book-emblem" aria-hidden="true"></span>}
                   </div>
-                  <p>{copy.summary}</p>
-                </a>
-              </li>
-            );
-          })}
+                </div>
+                <p>{entry.data.summary}</p>
+              </a>
+            </li>
+          ))}
         </ul>
       </section>
     ))}
   </div>
-) : <p class="empty-message">{en ? 'No notebooks yet.' : '还没有笔记本。'}</p>}
+) : <p class="empty-message">还没有笔记本。</p>}

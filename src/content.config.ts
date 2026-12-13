@@ -37,6 +37,4 @@ const noteSchema = z.object({
 export const collections = {
   notes: defineCollection({ loader: glob({ pattern: '**/*.md', base: './src/content/notes' }), schema: noteSchema }),
   notebooks: defineCollection({ loader: glob({ pattern: '*.md', base: './src/content/notebooks' }), schema: notebookSchema }),
-  englishNotes: defineCollection({ loader: glob({ pattern: '**/*.md', base: './.translated/notes' }), schema: noteSchema }),
-  englishNotebooks: defineCollection({ loader: glob({ pattern: '*.md', base: './.translated/notebooks' }), schema: notebookSchema }),
 };

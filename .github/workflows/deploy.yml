@@ -16,7 +16,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       pages: read
     steps:
       - uses: actions/checkout@v4
@@ -27,43 +27,10 @@ jobs:
       - uses: actions/configure-pages@v5
         id: pages
       - run: npm ci
-      - name: 读取已保存的英文译文
-        id: translations
-        shell: bash
-        run: |
-          if git ls-remote --exit-code --heads origin blog-translations >/dev/null; then
-            git fetch --no-tags origin refs/heads/blog-translations
-            git show FETCH_HEAD:translations.json > .translation-store.json
-            echo "parent=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_OUTPUT"
-          else
-            result=$?
-            if [[ "$result" != 2 ]]; then exit "$result"; fi
-          fi
-      - name: 自动翻译新增和修改的 Markdown
-        run: npm run translate
-        env:
-          BAIDU_TRANSLATE_APP_ID: ${{ secrets.BAIDU_TRANSLATE_APP_ID }}
-          BAIDU_TRANSLATE_SECRET_KEY: ${{ secrets.BAIDU_TRANSLATE_SECRET_KEY }}
       - run: npm run build
         env:
           PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-      - name: 保存译文以供下次发布复用
-        shell: bash
-        env:
-          PREVIOUS_TRANSLATION_COMMIT: ${{ steps.translations.outputs.parent }}
-        run: |
-          blob=$(git hash-object -w .translation-store.json)
-          tree=$(printf '100644 blob %s\ttranslations.json\n' "$blob" | git mktree)
-          parents=()
-          if [[ -n "$PREVIOUS_TRANSLATION_COMMIT" ]]; then
-            if [[ "$tree" == "$(git rev-parse "$PREVIOUS_TRANSLATION_COMMIT^{tree}")" ]]; then exit 0; fi
-            parents=(-p "$PREVIOUS_TRANSLATION_COMMIT")
-          elif [[ "$(cat .translation-store.json)" == '{}' ]]; then
-            exit 0
-          fi
-          commit=$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$tree" "${parents[@]}" -m '更新英文译文')
-          git push origin "$commit:refs/heads/blog-translations"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

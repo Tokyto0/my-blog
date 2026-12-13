@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { pathFor, type Locale } from './site';
+import { pathFor } from './site';
 
 export async function publishedNotes() {
   const notes = await getCollection('notes', ({ data }) => !data.draft);
@@ -45,20 +45,12 @@ export async function noteLibrary() {
   return { notes, notebooks, notebookList: notebookList.sort((a, b) => a.entry.id.localeCompare(b.entry.id)) };
 }
 
-export async function englishNotesById(locale: Locale) {
-  return new Map(locale === 'en' ? (await getCollection('englishNotes')).map((entry) => [entry.id, entry.data]) : []);
+export function notePath(id: string) {
+  return pathFor(`notes/${id.split('/').map(encodeURIComponent).join('/')}`);
 }
 
-export async function englishNotebooksById(locale: Locale) {
-  return new Map(locale === 'en' ? (await getCollection('englishNotebooks')).map((entry) => [entry.id, entry.data]) : []);
-}
-
-export function notePath(id: string, locale: Locale = 'zh') {
-  return pathFor(`notes/${id.split('/').map(encodeURIComponent).join('/')}`, locale);
-}
-
-export function notebookPath(id: string, locale: Locale = 'zh') {
-  return pathFor(`notebooks/${encodeURIComponent(id)}`, locale);
+export function notebookPath(id: string) {
+  return pathFor(`notebooks/${encodeURIComponent(id)}`);
 }
 
 export function displayDate(date: Date) {
