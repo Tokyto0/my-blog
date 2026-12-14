@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import ginkgo from '../assets/ginkgo.png';
+import journeyHorizon from '../assets/journey-horizon.png';
+import journeySummit from '../assets/journey-summit.png';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import NoteList from '../components/NoteList.astro';
 import { publishedNotes } from '../notes';
@@ -8,6 +10,8 @@ import { profileSections } from '../profile';
 import { pathFor, site } from '../site';
 
 const latestNotes = (await publishedNotes()).slice(0, 3);
+const journeyWidths = [480, 800, 1120, 1600];
+const journeySizes = '(max-width: 400px) calc(100vw - 40px), (max-width: 1244px) 90vw, 1120px';
 ---
 
 <SiteLayout>
@@ -32,6 +36,24 @@ const latestNotes = (await publishedNotes()).slice(0, 3);
         <figcaption>银杏枝 <i lang="la">Ginkgo biloba</i></figcaption>
       </figure>
     </section>
+
+    <div class="home-journey" id="home-journey">
+      <Image
+        src={journeyHorizon}
+        alt="登山者望向群山。画面上写着，梦想、现实与决心成就成功的人生。"
+        widths={journeyWidths}
+        sizes={journeySizes}
+        format="webp"
+      />
+      <div class="cloud-crossing" aria-hidden="true"><span class="cloud-wisps"></span></div>
+      <Image
+        src={journeySummit}
+        alt="登山者沿山脊向上攀爬，峰顶上方有一颗发光的蓝绿色宝石。"
+        widths={journeyWidths}
+        sizes={journeySizes}
+        format="webp"
+      />
+    </div>
 
     <div class="home-grid">
       <section class="home-notes" aria-labelledby="latest-title">
