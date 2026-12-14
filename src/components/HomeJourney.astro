@@ -2,33 +2,35 @@
 import { Image } from 'astro:assets';
 import horizon from '../assets/journey-horizon.png';
 import horizonEdges from '../assets/journey-horizon-edges.webp';
-import summit from '../assets/journey-summit.png';
-import summitEdges from '../assets/journey-summit-edges.webp';
+import summit from '../assets/journey-summit-extended.webp';
 import warmClouds from '../assets/journey-cloud-warm.webp';
 import coolClouds from '../assets/journey-cloud-cool.webp';
-
-const scenes = [
-  { image: horizon, edges: horizonEdges, alt: '登山者望向群山。梦想、现实与决心成就成功的人生。' },
-  { image: summit, edges: summitEdges, alt: '登山者沿山脊向上攀爬，峰顶上方有一颗发光的蓝绿色宝石。' },
-];
-const widths = [480, 800, 1120, 1600];
 ---
 
 <div class="home-journey" id="home-journey">
   <div class="journey-stage">
-    {scenes.map(({ image, edges, alt }) => (
-      <div class="journey-scene" style={'--journey-edges: url("' + edges.src + '")'}>
-        <Image
-          src={image}
-          alt={alt}
-          widths={widths}
-          sizes="100vw"
-          format="webp"
-          loading="eager"
-          fetchpriority="low"
-        />
-      </div>
-    ))}
+    <div class="journey-scene journey-horizon" style={'--journey-edges: url("' + horizonEdges.src + '")'}>
+      <Image
+        src={horizon}
+        alt="登山者望向群山。梦想、现实与决心成就成功的人生。"
+        widths={[480, 800, 1120, 1600]}
+        sizes="100vw"
+        format="webp"
+        loading="eager"
+        fetchpriority="low"
+      />
+    </div>
+    <div class="journey-scene journey-summit">
+      <Image
+        src={summit}
+        alt="登山者沿着山脚延伸而来的足迹攀登，峰顶上方有一颗发光的蓝绿色宝石。"
+        widths={[480, 720, 960, 1122]}
+        sizes="(max-aspect-ratio: 4/5) 80vh, 100vw"
+        format="webp"
+        loading="eager"
+        fetchpriority="low"
+      />
+    </div>
     <div class="journey-clouds cloud-above" aria-hidden="true">
       <img src={coolClouds.src} width={coolClouds.width} height={coolClouds.height} alt="" decoding="async" fetchpriority="low" />
     </div>
@@ -41,6 +43,7 @@ const widths = [480, 800, 1120, 1600];
 <style>
   .journey-scene img { display: block; width: 100%; }
   .journey-scene + .journey-scene { margin-top: 1rem; }
+  .journey-summit img { max-height: 100vh; object-fit: cover; object-position: center top; }
   .journey-clouds { display: none; }
 
   @supports (height: calc(100dvh + 100svh)) {
@@ -67,20 +70,24 @@ const widths = [480, 800, 1120, 1600];
       [data-motion] .journey-scene {
         position: absolute;
         inset: 0;
-        display: grid;
-        grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
         margin: 0;
       }
 
-      [data-motion] .journey-scene::before,
-      [data-motion] .journey-scene::after {
+      [data-motion] .journey-horizon {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+      }
+
+      [data-motion] .journey-horizon::before,
+      [data-motion] .journey-horizon::after {
         background: var(--journey-edges) no-repeat;
         background-size: 100% 200%;
         content: '';
       }
 
-      [data-motion] .journey-scene::after { background-position: center bottom; }
-      [data-motion] .journey-scene img { max-height: 100dvh; object-fit: cover; }
+      [data-motion] .journey-horizon::after { background-position: center bottom; }
+      [data-motion] .journey-horizon img { max-height: 100dvh; object-fit: cover; }
+      [data-motion] .journey-summit img { height: 100%; max-height: none; }
 
       [data-motion] .journey-scene + .journey-scene {
         opacity: 0;
@@ -129,8 +136,7 @@ const widths = [480, 800, 1120, 1600];
       }
 
       @media (max-aspect-ratio: 4/5) {
-        [data-motion] .journey-scene { grid-template-rows: minmax(0, 1.2fr) auto minmax(0, .8fr); }
-        [data-motion] .journey-scene + .journey-scene { grid-template-rows: minmax(0, .8fr) auto minmax(0, 1.2fr); }
+        [data-motion] .journey-horizon { grid-template-rows: minmax(0, 1.2fr) auto minmax(0, .8fr); }
       }
     }
   }
