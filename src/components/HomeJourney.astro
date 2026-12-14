@@ -5,20 +5,25 @@ import horizonEdges from '../assets/journey-horizon-edges.webp';
 import summit from '../assets/journey-summit-extended.webp';
 import warmClouds from '../assets/journey-cloud-warm.webp';
 import coolClouds from '../assets/journey-cloud-cool.webp';
+
+const mobileHorizon = '(max-width: 700px), (max-aspect-ratio: 4/5), (pointer: coarse) and (max-width: 950px)';
 ---
 
 <div class="home-journey" id="home-journey">
   <div class="journey-stage">
     <div class="journey-scene journey-horizon" style={'--journey-edges: url("' + horizonEdges.src + '")'}>
-      <Image
-        src={horizon}
-        alt="登山者望向群山。梦想、现实与决心成就成功的人生。"
-        widths={[480, 800, 1120, 1600]}
-        sizes="100vw"
-        format="webp"
-        loading="eager"
-        fetchpriority="low"
-      />
+      <picture class="horizon-picture">
+        <source media={mobileHorizon} type="image/png" srcset={horizon.src} />
+        <Image
+          src={horizon}
+          alt="登山者望向群山。梦想、现实与决心成就成功的人生。"
+          widths={[480, 800, 1120, 1600]}
+          sizes="100vw"
+          format="webp"
+          loading="eager"
+          fetchpriority="low"
+        />
+      </picture>
     </div>
     <div class="journey-scene journey-summit">
       <Image
@@ -42,6 +47,7 @@ import coolClouds from '../assets/journey-cloud-cool.webp';
 
 <style>
   .journey-scene img { display: block; width: 100%; }
+  .horizon-picture { display: block; }
   .journey-scene + .journey-scene { margin-top: 1rem; }
   .journey-summit img { max-height: 100vh; object-fit: cover; object-position: center top; }
   .journey-clouds { display: none; }
@@ -86,6 +92,7 @@ import coolClouds from '../assets/journey-cloud-cool.webp';
       }
 
       [data-motion] .journey-horizon::after { background-position: center bottom; }
+      [data-motion] .horizon-picture { grid-row: 2; }
       [data-motion] .journey-horizon img { max-height: 100dvh; object-fit: cover; }
       [data-motion] .journey-summit img { height: 100%; max-height: none; }
 
@@ -135,8 +142,15 @@ import coolClouds from '../assets/journey-cloud-cool.webp';
         animation-range: normal;
       }
 
-      @media (max-aspect-ratio: 4/5) {
-        [data-motion] .journey-horizon { grid-template-rows: minmax(0, 1.2fr) auto minmax(0, .8fr); }
+      @media (max-width: 700px), (max-aspect-ratio: 4/5), (pointer: coarse) and (max-width: 950px) {
+        [data-motion] .journey-horizon {
+          grid-template-rows: minmax(0, 1.2fr) auto minmax(0, .8fr);
+          background: var(--paper);
+        }
+
+        [data-motion] .journey-horizon::before,
+        [data-motion] .journey-horizon::after { content: none; }
+        [data-motion] .journey-horizon img { object-fit: contain; }
       }
     }
   }
