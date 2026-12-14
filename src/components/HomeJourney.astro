@@ -1,32 +1,40 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import horizon from '../assets/journey-horizon.png';
+import horizonEdges from '../assets/journey-horizon-edges.webp';
 import summit from '../assets/journey-summit.png';
+import summitEdges from '../assets/journey-summit-edges.webp';
+import warmClouds from '../assets/journey-cloud-warm.webp';
+import coolClouds from '../assets/journey-cloud-cool.webp';
 
 const scenes = [
-  { image: horizon, alt: '登山者望向群山。梦想、现实与决心成就成功的人生。' },
-  { image: summit, alt: '登山者沿山脊向上攀爬，峰顶上方有一颗发光的蓝绿色宝石。' },
+  { image: horizon, edges: horizonEdges, alt: '登山者望向群山。梦想、现实与决心成就成功的人生。' },
+  { image: summit, edges: summitEdges, alt: '登山者沿山脊向上攀爬，峰顶上方有一颗发光的蓝绿色宝石。' },
 ];
-const backdrops = await Promise.all(
-  scenes.map(({ image }) => getImage({ src: image, width: 480, format: 'webp' })),
-);
 const widths = [480, 800, 1120, 1600];
 ---
 
 <div class="home-journey" id="home-journey">
   <div class="journey-stage">
-    {scenes.map(({ image, alt }, index) => (
-      <div class="journey-scene" style={`--journey-backdrop: url("${backdrops[index].src}")`}>
+    {scenes.map(({ image, edges, alt }) => (
+      <div class="journey-scene" style={'--journey-edges: url("' + edges.src + '")'}>
         <Image
           src={image}
           alt={alt}
           widths={widths}
-          sizes="(min-aspect-ratio: 16/9) 180vh, 100vw"
+          sizes="100vw"
           format="webp"
+          loading="eager"
+          fetchpriority="low"
         />
       </div>
     ))}
-    <div class="journey-clouds" aria-hidden="true"></div>
+    <div class="journey-clouds cloud-above" aria-hidden="true">
+      <img src={coolClouds.src} width={coolClouds.width} height={coolClouds.height} alt="" decoding="async" fetchpriority="low" />
+    </div>
+    <div class="journey-clouds cloud-below" aria-hidden="true">
+      <img src={warmClouds.src} width={warmClouds.width} height={warmClouds.height} alt="" decoding="async" fetchpriority="low" />
+    </div>
   </div>
 </div>
 
@@ -35,145 +43,192 @@ const widths = [480, 800, 1120, 1600];
   .journey-scene + .journey-scene { margin-top: 1rem; }
   .journey-clouds { display: none; }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .home-journey[data-motion] { height: calc(100dvh + clamp(32rem, 108svh, 69rem)); }
+  @supports (height: calc(100dvh + 100svh)) {
+    @media (prefers-reduced-motion: no-preference) {
+      .home-journey[data-motion] {
+        height: calc(100dvh + clamp(32rem, 104svh, 66rem));
+        view-timeline-name: --journey;
+      }
 
-    [data-motion] .journey-stage {
-      position: sticky;
-      top: 0;
-      isolation: isolate;
-      overflow: hidden;
-      height: 100dvh;
-      background: #b8d8f3;
+      .home-journey[data-motion="manual"] {
+        --journey-duration: 1s;
+        --journey-play-state: paused;
+      }
+
+      [data-motion] .journey-stage {
+        position: sticky;
+        top: 0;
+        isolation: isolate;
+        overflow: hidden;
+        height: 100dvh;
+        background: #b0d5f4;
+      }
+
+      [data-motion] .journey-scene {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+        margin: 0;
+      }
+
+      [data-motion] .journey-scene::before,
+      [data-motion] .journey-scene::after {
+        background: var(--journey-edges) no-repeat;
+        background-size: 100% 200%;
+        content: '';
+      }
+
+      [data-motion] .journey-scene::after { background-position: center bottom; }
+      [data-motion] .journey-scene img { max-height: 100dvh; object-fit: cover; }
+
+      [data-motion] .journey-scene + .journey-scene {
+        opacity: 0;
+        animation: reveal-summit var(--journey-duration, auto) steps(1, end) both var(--journey-play-state, running);
+        animation-timeline: --journey;
+        animation-range: contain 0% contain 50%;
+      }
+
+      [data-motion] .journey-clouds {
+        --cloud-start-x: -5%;
+        --cloud-start-y: -104%;
+        --cloud-end-x: 5%;
+        position: absolute;
+        z-index: 2;
+        inset-inline: -8%;
+        top: 0;
+        display: block;
+        height: 86%;
+        pointer-events: none;
+        animation: drift-cloud var(--journey-duration, auto) both var(--journey-play-state, running);
+        animation-timeline: --journey;
+        animation-range: contain 7% contain 100%;
+      }
+
+      .journey-clouds img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center bottom;
+      }
+
+      [data-motion] .cloud-above img { rotate: 180deg; }
+
+      [data-motion] .cloud-below {
+        --cloud-start-x: 6%;
+        --cloud-start-y: 106%;
+        --cloud-end-x: -6%;
+        inset-block: auto 0;
+        animation-range: contain 0% contain 95%;
+      }
+
+      [data-motion="manual"] .journey-stage :is(.journey-clouds, .journey-scene + .journey-scene) {
+        animation-timeline: auto;
+        animation-range: normal;
+      }
+
+      @media (max-aspect-ratio: 4/5) {
+        [data-motion] .journey-scene { grid-template-rows: minmax(0, 1.2fr) auto minmax(0, .8fr); }
+        [data-motion] .journey-scene + .journey-scene { grid-template-rows: minmax(0, .8fr) auto minmax(0, 1.2fr); }
+      }
     }
+  }
 
-    [data-motion] .journey-scene {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      isolation: isolate;
-      margin: 0;
+  @keyframes drift-cloud {
+    0%, 4% {
+      transform: translate3d(var(--cloud-start-x), var(--cloud-start-y), 0);
+      animation-timing-function: cubic-bezier(.32, 0, .25, 1);
     }
-
-    [data-motion] .journey-scene::before {
-      position: absolute;
-      z-index: -1;
-      inset: -8%;
-      background:
-        linear-gradient(180deg, #b3d7f4 2%, transparent 43%, #75809444 100%),
-        var(--journey-backdrop) center / cover;
-      filter: blur(clamp(1rem, 3.2vw, 2.75rem));
-      content: '';
+    44% {
+      transform: translate3d(0, 0, 0);
+      animation-timing-function: linear;
     }
-
-    [data-motion] .journey-scene img {
-      width: auto;
-      max-height: 100%;
-      object-fit: contain;
-      mask-image: linear-gradient(transparent, #000 3.5% 96%, transparent);
+    54% {
+      transform: translate3d(1.4%, 0, 0);
+      animation-timing-function: cubic-bezier(.23, .28, .28, .98);
     }
+    100% { transform: translate3d(var(--cloud-end-x), var(--cloud-start-y), 0); }
+  }
 
-    [data-motion] .journey-scene + .journey-scene { opacity: 0; }
-    [data-motion] .journey-stage[data-summit] .journey-scene + .journey-scene { opacity: 1; }
-
-    [data-motion] .journey-clouds {
-      --cloud-light: #fffaf1;
-      --cloud-ice: #e4f0f8;
-      --cloud-blue: #b9d4e9;
-      position: absolute;
-      z-index: 2;
-      inset: -30% -14%;
-      display: block;
-      transform: translate3d(0, var(--cloud-offset, 86%), 0);
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse 15% 16% at 13% 21%, var(--cloud-light) 56%, transparent 90%),
-        radial-gradient(ellipse 19% 17% at 35% 19%, #f4f8fa 57%, transparent 92%),
-        radial-gradient(ellipse 19% 19% at 65% 23%, var(--cloud-light) 58%, transparent 92%),
-        radial-gradient(ellipse 16% 16% at 89% 17%, var(--cloud-ice) 58%, transparent 93%),
-        radial-gradient(ellipse 22% 16% at 15% 83%, var(--cloud-ice) 56%, transparent 94%),
-        radial-gradient(ellipse 17% 18% at 45% 80%, var(--cloud-light) 59%, transparent 94%),
-        radial-gradient(ellipse 23% 15% at 76% 86%, var(--cloud-ice) 58%, transparent 95%),
-        radial-gradient(ellipse 19% 18% at 96% 81%, #f8f8f6 58%, transparent 96%),
-        linear-gradient(180deg, transparent 12%, #edf5fa 18%, #fcf7ed 40%, #edf5f9 64%, #d9e9f4 83%, transparent 91%);
-    }
-
-    .journey-clouds::before,
-    .journey-clouds::after {
-      position: absolute;
-      inset: 12% 0;
-      content: '';
-    }
-
-    .journey-clouds::before {
-      transform: translateX(var(--cloud-drift, 0%));
-      background:
-        radial-gradient(ellipse 24% 26% at 8% 32%, var(--cloud-light) 48%, transparent 98%),
-        radial-gradient(ellipse 22% 26% at 26% 25%, #fdfcf8 23%, transparent 95%),
-        radial-gradient(ellipse 26% 19% at 45% 43%, #d6e9f6 28%, transparent 97%),
-        radial-gradient(ellipse 27% 25% at 74% 30%, #fffaf3 37%, transparent 98%),
-        radial-gradient(ellipse 22% 23% at 92% 45%, #fcfbf5 30%, transparent 97%),
-        radial-gradient(ellipse 31% 24% at 26% 76%, #fffaf4 47%, transparent 99%),
-        radial-gradient(ellipse 35% 15% at 79% 67%, #cbdfef 32%, transparent 96%);
-    }
-
-    .journey-clouds::after {
-      transform: translateX(calc(-.65 * var(--cloud-drift, 0%)));
-      background:
-        radial-gradient(ellipse 24% 14% at 12% 63%, var(--cloud-blue) 0%, transparent 98%),
-        radial-gradient(ellipse 25% 17% at 39% 54%, #fffdf4 37%, transparent 100%),
-        radial-gradient(ellipse 29% 20% at 65% 67%, #fffaf1 26%, transparent 98%),
-        radial-gradient(ellipse 19% 12% at 88% 43%, #aecfe66b 15%, transparent 100%);
-    }
+  @keyframes reveal-summit {
+    to { opacity: 1; }
   }
 </style>
 
 <script>
   const journey = document.querySelector<HTMLElement>('.home-journey');
   const stage = journey?.querySelector<HTMLElement>('.journey-stage');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const useScrollTimeline = CSS.supports('view-timeline-name', '--journey')
+    && CSS.supports('animation-range', 'contain');
 
   if (journey && stage && CSS.supports('height', 'calc(100dvh + 100svh)')) {
-    let frame = 0;
-    let lastProgress = -1;
+    const images = [...stage.querySelectorAll('img')];
 
-    const ease = (value: number, start: number, end: number) => {
-      const position = Math.min(1, Math.max(0, (value - start) / (end - start)));
-      return position * position * (3 - 2 * position);
+    const prepare = async () => {
+      try {
+        await Promise.all(images.map((image) => image.decode()));
+      } catch {
+        // A failed asset leaves the two illustrations in the normal page flow.
+        return;
+      }
+
+      journey.setAttribute('data-motion', useScrollTimeline ? 'native' : 'manual');
+      if (useScrollTimeline) return;
+
+      const ranges = { 'drift-cloud': [.07, 1], 'reveal-summit': [0, .5] };
+      const getAnimations = () => stage.getAnimations({ subtree: true }).flatMap((animation) => {
+        if (!(animation instanceof CSSAnimation)) return [];
+        const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null;
+        const range = target?.classList.contains('cloud-below')
+          ? [0, .95]
+          : ranges[animation.animationName as keyof typeof ranges];
+        return range ? [{ animation, from: range[0], to: range[1] }] : [];
+      });
+
+      let start = 0;
+      let distance = 1;
+      let frame = 0;
+      let position = -1;
+      let animations = getAnimations();
+      const clamp = (value: number) => Math.min(1, Math.max(0, value));
+
+      const seek = () => {
+        frame = 0;
+        const progress = clamp((scrollY - start) / distance);
+        if (progress === position) return;
+        position = progress;
+        for (const { animation, from, to } of animations) {
+          animation.currentTime = 1_000 * clamp((progress - from) / (to - from));
+        }
+      };
+
+      const measure = () => {
+        if (reducedMotion.matches) return;
+        const bounds = journey.getBoundingClientRect();
+        start = bounds.top + scrollY;
+        distance = Math.max(1, bounds.height - stage.offsetHeight);
+        if (frame) cancelAnimationFrame(frame);
+        seek();
+      };
+
+      const geometry = new ResizeObserver(measure);
+      geometry.observe(journey);
+      geometry.observe(stage);
+      document.fonts.ready.then(measure);
+      measure();
+      reducedMotion.addEventListener('change', () => {
+        if (reducedMotion.matches) return;
+        animations = getAnimations();
+        position = -1;
+        measure();
+      });
+      window.addEventListener('scroll', () => {
+        if (!frame && !reducedMotion.matches) frame = requestAnimationFrame(seek);
+      }, { passive: true });
     };
 
-    const update = () => {
-      frame = 0;
-      if (reducedMotion.matches) return;
-
-      const { top, height } = journey.getBoundingClientRect();
-      const distance = height - stage.offsetHeight;
-      const progress = Math.min(1, Math.max(0, -top / distance));
-      if (progress === lastProgress) return;
-      lastProgress = progress;
-
-      const cover = ease(progress, .07, .44);
-      const clear = ease(progress, .56, .95);
-      stage.style.setProperty('--cloud-offset', `${86 * (1 - cover - clear)}%`);
-      stage.style.setProperty('--cloud-drift', `${18 * progress - 9}%`);
-      // Swap the artwork while the opaque part of the cloud deck covers the viewport.
-      stage.toggleAttribute('data-summit', progress >= .5);
-    };
-
-    const requestUpdate = () => {
-      if (!frame && !reducedMotion.matches) frame = requestAnimationFrame(update);
-    };
-
-    const updateMotionPreference = () => {
-      journey.toggleAttribute('data-motion', !reducedMotion.matches);
-      lastProgress = -1;
-      requestUpdate();
-    };
-
-    reducedMotion.addEventListener('change', updateMotionPreference);
-    window.addEventListener('scroll', requestUpdate, { passive: true });
-    window.addEventListener('resize', requestUpdate);
-    updateMotionPreference();
+    prepare();
   }
 </script>
