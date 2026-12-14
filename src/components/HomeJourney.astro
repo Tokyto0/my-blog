@@ -1,0 +1,179 @@
+---
+import { Image, getImage } from 'astro:assets';
+import horizon from '../assets/journey-horizon.png';
+import summit from '../assets/journey-summit.png';
+
+const scenes = [
+  { image: horizon, alt: '登山者望向群山。梦想、现实与决心成就成功的人生。' },
+  { image: summit, alt: '登山者沿山脊向上攀爬，峰顶上方有一颗发光的蓝绿色宝石。' },
+];
+const backdrops = await Promise.all(
+  scenes.map(({ image }) => getImage({ src: image, width: 480, format: 'webp' })),
+);
+const widths = [480, 800, 1120, 1600];
+---
+
+<div class="home-journey" id="home-journey">
+  <div class="journey-stage">
+    {scenes.map(({ image, alt }, index) => (
+      <div class="journey-scene" style={`--journey-backdrop: url("${backdrops[index].src}")`}>
+        <Image
+          src={image}
+          alt={alt}
+          widths={widths}
+          sizes="(min-aspect-ratio: 16/9) 180vh, 100vw"
+          format="webp"
+        />
+      </div>
+    ))}
+    <div class="journey-clouds" aria-hidden="true"></div>
+  </div>
+</div>
+
+<style>
+  .journey-scene img { display: block; width: 100%; }
+  .journey-scene + .journey-scene { margin-top: 1rem; }
+  .journey-clouds { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .home-journey[data-motion] { height: calc(100dvh + clamp(32rem, 108svh, 69rem)); }
+
+    [data-motion] .journey-stage {
+      position: sticky;
+      top: 0;
+      isolation: isolate;
+      overflow: hidden;
+      height: 100dvh;
+      background: #b8d8f3;
+    }
+
+    [data-motion] .journey-scene {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+      margin: 0;
+    }
+
+    [data-motion] .journey-scene::before {
+      position: absolute;
+      z-index: -1;
+      inset: -8%;
+      background:
+        linear-gradient(180deg, #b3d7f4 2%, transparent 43%, #75809444 100%),
+        var(--journey-backdrop) center / cover;
+      filter: blur(clamp(1rem, 3.2vw, 2.75rem));
+      content: '';
+    }
+
+    [data-motion] .journey-scene img {
+      width: auto;
+      max-height: 100%;
+      object-fit: contain;
+      mask-image: linear-gradient(transparent, #000 3.5% 96%, transparent);
+    }
+
+    [data-motion] .journey-scene + .journey-scene { opacity: 0; }
+    [data-motion] .journey-stage[data-summit] .journey-scene + .journey-scene { opacity: 1; }
+
+    [data-motion] .journey-clouds {
+      --cloud-light: #fffaf1;
+      --cloud-ice: #e4f0f8;
+      --cloud-blue: #b9d4e9;
+      position: absolute;
+      z-index: 2;
+      inset: -30% -14%;
+      display: block;
+      transform: translate3d(0, var(--cloud-offset, 86%), 0);
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 15% 16% at 13% 21%, var(--cloud-light) 56%, transparent 90%),
+        radial-gradient(ellipse 19% 17% at 35% 19%, #f4f8fa 57%, transparent 92%),
+        radial-gradient(ellipse 19% 19% at 65% 23%, var(--cloud-light) 58%, transparent 92%),
+        radial-gradient(ellipse 16% 16% at 89% 17%, var(--cloud-ice) 58%, transparent 93%),
+        radial-gradient(ellipse 22% 16% at 15% 83%, var(--cloud-ice) 56%, transparent 94%),
+        radial-gradient(ellipse 17% 18% at 45% 80%, var(--cloud-light) 59%, transparent 94%),
+        radial-gradient(ellipse 23% 15% at 76% 86%, var(--cloud-ice) 58%, transparent 95%),
+        radial-gradient(ellipse 19% 18% at 96% 81%, #f8f8f6 58%, transparent 96%),
+        linear-gradient(180deg, transparent 12%, #edf5fa 18%, #fcf7ed 40%, #edf5f9 64%, #d9e9f4 83%, transparent 91%);
+    }
+
+    .journey-clouds::before,
+    .journey-clouds::after {
+      position: absolute;
+      inset: 12% 0;
+      content: '';
+    }
+
+    .journey-clouds::before {
+      transform: translateX(var(--cloud-drift, 0%));
+      background:
+        radial-gradient(ellipse 24% 26% at 8% 32%, var(--cloud-light) 48%, transparent 98%),
+        radial-gradient(ellipse 22% 26% at 26% 25%, #fdfcf8 23%, transparent 95%),
+        radial-gradient(ellipse 26% 19% at 45% 43%, #d6e9f6 28%, transparent 97%),
+        radial-gradient(ellipse 27% 25% at 74% 30%, #fffaf3 37%, transparent 98%),
+        radial-gradient(ellipse 22% 23% at 92% 45%, #fcfbf5 30%, transparent 97%),
+        radial-gradient(ellipse 31% 24% at 26% 76%, #fffaf4 47%, transparent 99%),
+        radial-gradient(ellipse 35% 15% at 79% 67%, #cbdfef 32%, transparent 96%);
+    }
+
+    .journey-clouds::after {
+      transform: translateX(calc(-.65 * var(--cloud-drift, 0%)));
+      background:
+        radial-gradient(ellipse 24% 14% at 12% 63%, var(--cloud-blue) 0%, transparent 98%),
+        radial-gradient(ellipse 25% 17% at 39% 54%, #fffdf4 37%, transparent 100%),
+        radial-gradient(ellipse 29% 20% at 65% 67%, #fffaf1 26%, transparent 98%),
+        radial-gradient(ellipse 19% 12% at 88% 43%, #aecfe66b 15%, transparent 100%);
+    }
+  }
+</style>
+
+<script>
+  const journey = document.querySelector<HTMLElement>('.home-journey');
+  const stage = journey?.querySelector<HTMLElement>('.journey-stage');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (journey && stage && CSS.supports('height', 'calc(100dvh + 100svh)')) {
+    let frame = 0;
+    let lastProgress = -1;
+
+    const ease = (value: number, start: number, end: number) => {
+      const position = Math.min(1, Math.max(0, (value - start) / (end - start)));
+      return position * position * (3 - 2 * position);
+    };
+
+    const update = () => {
+      frame = 0;
+      if (reducedMotion.matches) return;
+
+      const { top, height } = journey.getBoundingClientRect();
+      const distance = height - stage.offsetHeight;
+      const progress = Math.min(1, Math.max(0, -top / distance));
+      if (progress === lastProgress) return;
+      lastProgress = progress;
+
+      const cover = ease(progress, .07, .44);
+      const clear = ease(progress, .56, .95);
+      stage.style.setProperty('--cloud-offset', `${86 * (1 - cover - clear)}%`);
+      stage.style.setProperty('--cloud-drift', `${18 * progress - 9}%`);
+      // Swap the artwork while the opaque part of the cloud deck covers the viewport.
+      stage.toggleAttribute('data-summit', progress >= .5);
+    };
+
+    const requestUpdate = () => {
+      if (!frame && !reducedMotion.matches) frame = requestAnimationFrame(update);
+    };
+
+    const updateMotionPreference = () => {
+      journey.toggleAttribute('data-motion', !reducedMotion.matches);
+      lastProgress = -1;
+      requestUpdate();
+    };
+
+    reducedMotion.addEventListener('change', updateMotionPreference);
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
+    updateMotionPreference();
+  }
+</script>
