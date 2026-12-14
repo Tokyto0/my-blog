@@ -1,7 +1,7 @@
 ---
 import '@fontsource/noto-serif-sc/600.css';
 import '../styles/site.css';
-import { pathFor, site } from '../site';
+import { assetPath, pathFor, site } from '../site';
 
 interface Props {
   title?: string;
@@ -11,6 +11,7 @@ interface Props {
 
 const { title, description = site.description, active = '' } = Astro.props;
 const pageTitle = title ? `${title} · ${site.name}` : site.name;
+const icon = assetPath('planet-icon.png');
 ---
 
 <!doctype html>
@@ -20,6 +21,7 @@ const pageTitle = title ? `${title} · ${site.name}` : site.name;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f7f4ec" />
+    <link rel="icon" type="image/png" sizes="96x96" href={icon} />
     <title>{pageTitle}</title>
   </head>
   <body>
@@ -27,7 +29,7 @@ const pageTitle = title ? `${title} · ${site.name}` : site.name;
     <header class="site-header">
       <div class="container header-inner">
         <a class="wordmark" href={pathFor()} aria-label={site.name}>
-          <span class="seal" aria-hidden="true">T</span>
+          <img class="site-logo" src={icon} width="96" height="96" alt="" />
           <span>{site.name}</span>
         </a>
         <nav class="site-nav" aria-label="主导航">

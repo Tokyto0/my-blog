@@ -3,6 +3,7 @@ title: 一次 TCP 连接是怎么建立的
 summary: 从三条消息出发，理解客户端和服务端分别确认了什么。
 date: "2026-12-12"
 topic: 计算机网络
+tags: ["TCP", "三次握手"]
 cover: covers/network-cable.webp
 ---
 

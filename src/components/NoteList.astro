@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { displayDate, notePath } from '../notes';
+import NoteMeta from './NoteMeta.astro';
+import { notePath, noteTags } from '../notes';
 import { assetPath } from '../site';
 
 interface Props {
@@ -14,26 +15,21 @@ const { notes, headingLevel: NoteHeading = 'h3', gallery = false } = Astro.props
 
 {notes.length ? (
   <ul class:list={['note-list', { 'note-gallery': gallery }]}>
-    {notes.map(({ id, data }) => (
-      <li class:list={{ 'has-cover': data.cover }}>
-        <a class="note-link" href={notePath(id)}>
-          {data.cover && <span class="note-cover"><img src={assetPath(data.cover)} alt="" loading="lazy" decoding="async" /></span>}
-          <div class="note-preview-copy">
-            <NoteHeading class="note-title">{data.title}</NoteHeading>
-            {data.cover && (
-              <>
-                <p>{data.summary}</p>
-                <div class="note-meta">
-                  <time datetime={data.date.toISOString().slice(0, 10)}>{displayDate(data.date)}</time>
-                  <span aria-hidden="true">·</span>
-                  <span>{data.topic}</span>
-                </div>
-              </>
-            )}
-          </div>
-          <span class="row-arrow" aria-hidden="true">↗</span>
-        </a>
-      </li>
-    ))}
+    {notes.map(({ id, data }) => {
+      const tags = noteTags(data);
+      return (
+        <li class:list={{ 'has-cover': data.cover }} data-note-tags={JSON.stringify(tags)}>
+          <a class="note-link" href={notePath(id)}>
+            {data.cover && <span class="note-cover"><img src={assetPath(data.cover)} alt="" loading="lazy" decoding="async" /></span>}
+            <div class="note-preview-copy">
+              <NoteHeading class="note-title">{data.title}</NoteHeading>
+              {data.cover && <p>{data.summary}</p>}
+              <NoteMeta date={data.date} tags={tags} />
+            </div>
+            <span class="row-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      );
+    })}
   </ul>
 ) : <p class="empty-message">还没有发布笔记。</p>}

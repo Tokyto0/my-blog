@@ -25,6 +25,7 @@ const noteSchema = z.object({
     summary: z.string(),
     date: z.coerce.date(),
     topic: z.string(),
+    tags: z.array(z.string().trim().min(1)).default([]),
     draft: z.boolean().default(false),
     cover,
     notebook: z.object({

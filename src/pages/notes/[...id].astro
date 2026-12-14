@@ -3,8 +3,9 @@ import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import MarkdownBody from '../../components/MarkdownBody.astro';
+import NoteMeta from '../../components/NoteMeta.astro';
 import NotebookNav from '../../components/NotebookNav.astro';
-import { displayDate, noteLibrary, notePath, notebookPath, type Notebook } from '../../notes';
+import { noteLibrary, notePath, noteTags, notebookPath, type Notebook } from '../../notes';
 import { assetPath, pathFor } from '../../site';
 
 export async function getStaticPaths() {
@@ -38,11 +39,7 @@ const next = currentIndex >= 0 ? orderedNotes[currentIndex + 1] : undefined;
         <span aria-hidden="true">←</span> {notebook ? '返回笔记本' : '返回笔记'}
       </a>
       <header class="page-heading" id="note-start">
-        <div class="note-meta">
-          <time datetime={data.date.toISOString().slice(0, 10)}>{displayDate(data.date)}</time>
-          <span aria-hidden="true">·</span>
-          <span>{data.topic}</span>
-        </div>
+        <NoteMeta date={data.date} tags={noteTags(data)} />
         <h1>{data.title}</h1>
         <p>{data.summary}</p>
         {data.cover && <img class="article-cover" src={assetPath(data.cover)} alt="" decoding="async" />}

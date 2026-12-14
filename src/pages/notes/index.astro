@@ -2,11 +2,13 @@
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import NoteList from '../../components/NoteList.astro';
 import NotebookShelf from '../../components/NotebookShelf.astro';
-import { noteLibrary } from '../../notes';
+import { noteLibrary, noteTags } from '../../notes';
 
 const { notes: allNotes, notebookList } = await noteLibrary();
 const notes = allNotes.filter(({ data }) => !data.notebook);
 const years = [...new Set(notes.map(({ data }) => data.date.getUTCFullYear()))];
+const tags = [...new Map(notes.flatMap(({ data }) => noteTags(data)).map((tag) => [tag.toLowerCase(), tag])).values()];
+tags.sort((a, b) => a.localeCompare(b, 'zh-CN'));
 ---
 
 <SiteLayout title="笔记" active="notes">
@@ -19,8 +21,21 @@ const years = [...new Set(notes.map(({ data }) => data.date.getUTCFullYear()))];
       <h2 id="notebooks-heading">笔记本</h2>
       <NotebookShelf notebooks={notebookList} />
     </section>
-    <section class="archive-section" aria-labelledby="standalone-heading">
+    <section class="archive-section" aria-labelledby="standalone-heading" data-note-archive>
       <h2 id="standalone-heading">单篇文章</h2>
+      {tags.length > 0 && (
+        <div class="tag-filter" role="search" aria-labelledby="note-tag-label" data-tag-filter hidden>
+          <div class="tag-filter-search">
+            <label id="note-tag-label" for="note-tag-search">按标签筛选</label>
+            <input id="note-tag-search" type="search" placeholder="输入标签关键词" autocomplete="off" />
+          </div>
+          <div class="tag-filter-options" role="group" aria-label="文章标签">
+            <button type="button" data-filter-tag="" aria-pressed="true">全部</button>
+            {tags.map((tag) => <button type="button" data-filter-tag={tag.toLowerCase()} aria-pressed="false"><span aria-hidden="true">#</span>{tag}</button>)}
+          </div>
+          <p class="tag-filter-status" role="status" data-filter-status></p>
+        </div>
+      )}
       {years.length ? years.map((year) => (
         <section class="archive-year" aria-labelledby={`year-${year}`}>
           <h3 id={`year-${year}`} class="archive-year-label">{year}</h3>
@@ -30,3 +45,59 @@ const years = [...new Set(notes.map(({ data }) => data.date.getUTCFullYear()))];
     </section>
   </div>
 </SiteLayout>
+
+<script>
+  const archive = document.querySelector<HTMLElement>('[data-note-archive]');
+  const filter = archive?.querySelector<HTMLElement>('[data-tag-filter]');
+  const search = filter?.querySelector<HTMLInputElement>('input');
+  const status = filter?.querySelector<HTMLElement>('[data-filter-status]');
+
+  if (archive && filter && search && status) {
+    const buttons = [...filter.querySelectorAll<HTMLButtonElement>('[data-filter-tag]')];
+    const years = [...archive.querySelectorAll<HTMLElement>('.archive-year')].map((section) => ({
+      section,
+      notes: [...section.querySelectorAll<HTMLElement>('[data-note-tags]')].map((row) => ({
+        row,
+        tags: (JSON.parse(row.dataset.noteTags ?? '[]') as string[]).map((tag) => tag.toLowerCase()),
+      })),
+    }));
+    let selected = '';
+
+    const applyFilter = (query: string) => {
+      let count = 0;
+      for (const { section, notes } of years) {
+        let hasMatches = false;
+        for (const { row, tags } of notes) {
+          const matches = selected ? tags.includes(selected) : !query || tags.some((tag) => tag.includes(query));
+          row.hidden = !matches;
+          if (matches) {
+            hasMatches = true;
+            count++;
+          }
+        }
+        section.hidden = !hasMatches;
+      }
+      for (const button of buttons) {
+        const tag = button.dataset.filterTag ?? '';
+        button.hidden = Boolean(tag && query && !tag.includes(query));
+        button.setAttribute('aria-pressed', String(!query && tag === selected));
+      }
+      status.textContent = selected || query
+        ? (count ? `找到 ${count} 篇文章。` : '没有匹配的文章，可以试试其他标签。')
+        : '';
+    };
+
+    search.addEventListener('input', () => {
+      selected = '';
+      applyFilter(search.value.trim().toLowerCase());
+    });
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        selected = button.dataset.filterTag ?? '';
+        search.value = '';
+        applyFilter('');
+      });
+    }
+    filter.hidden = false;
+  }
+</script>

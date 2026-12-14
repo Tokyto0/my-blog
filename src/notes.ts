@@ -8,6 +8,10 @@ export async function publishedNotes() {
 
 type Note = CollectionEntry<'notes'>;
 
+export function noteTags({ topic, tags }: Note['data']) {
+  return [...new Set([topic.trim(), ...tags].filter(Boolean))];
+}
+
 export interface Notebook {
   entry: CollectionEntry<'notebooks'>;
   chapters: { id: string; title: string; notes: Note[] }[];
