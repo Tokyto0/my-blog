@@ -1,6 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { withObsidianAttachmentDigest } from '../scripts/obsidian-images.mjs';
 
 const chapterId = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const cover = z.string().regex(/^(?:https:\/\/[^\s]+|\/?covers\/(?:[^/\s.][^/\s]*\/)*[^/\s]+\.(?:webp|png|jpe?g|avif))$/i).optional();
@@ -35,7 +36,19 @@ const noteSchema = z.object({
     }).optional(),
 });
 
+const notesBase = './src/content/notes';
+const notebooksBase = './src/content/notebooks';
+
 export const collections = {
-  notes: defineCollection({ loader: glob({ pattern: '**/*.md', base: './src/content/notes' }), schema: noteSchema }),
-  notebooks: defineCollection({ loader: glob({ pattern: '*.md', base: './src/content/notebooks' }), schema: notebookSchema }),
+  notes: defineCollection({
+    loader: withObsidianAttachmentDigest(
+      glob({ pattern: ['**/*.md', '!**/template/**', '!**/.obsidian/**'], base: notesBase }),
+      notesBase,
+    ),
+    schema: noteSchema,
+  }),
+  notebooks: defineCollection({
+    loader: withObsidianAttachmentDigest(glob({ pattern: '*.md', base: notebooksBase }), notebooksBase),
+    schema: notebookSchema,
+  }),
 };

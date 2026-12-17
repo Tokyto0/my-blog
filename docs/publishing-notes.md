@@ -86,6 +86,14 @@ notebook:
 
 添加新章节时，先提交笔记本文件里的章节，再提交引用它的文章。编号填错时，打开失败的「发布博客」运行记录，找到 `npm run build` 查看报错。
 
+## 在 Obsidian 插入正文图片
+
+在 Obsidian 粘贴图片后，可以保留 `![[截图.png]]` 或 `![[截图.png|564]]` 的写法，`564` 表示显示宽度。提交文章时，把当前库 `附件/` 里的对应图片一起提交。即使附件目录名有中文、图片文件名有空格，博客也能在构建时找到图片。
+
+如果碰到同名图片，可以在链接里写出目录，比如 `![[附件/网络/握手截图.png]]`。文件缺失、大小写拼错或有多个同名文件时，「发布博客」会在报错里列出文章、行号和图片名。
+
+GitHub 仓库的 Markdown 预览可以使用标准写法 `![图片说明](附件/截图.png)`。博客同时接受这两种写法。 [GitHub 图片语法](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#images)
+
 ## 给笔记本换封面
 
 1. 准备一张竖图，建议约 **600 × 760 像素**。把插画放在中下方，给顶部标题留一些空间。支持 WebP、PNG、JPG、JPEG 和 AVIF。
