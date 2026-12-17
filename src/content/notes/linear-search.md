@@ -1,48 +1,66 @@
 ---
-title: 从线性查找开始
-summary: 逐个检查元素，弄清什么时候返回下标，什么时候报告没有找到。
-date: "2026-12-10"
+title: 最短路径问题
+summary: Floyd
+date: 2026-12-17
 topic: 算法
 notebook:
   id: search-algorithms
   chapter: basics
   order: 10
 ---
+### Floyd算法
+```
+//图：邻接矩阵
 
-假设数组是 `[7, 2, 8, 2]`，要找数字 `2`。从左往右看，第二个位置就符合条件。下标从 $0$ 开始，所以结果是 $1$。
+//c[i][j][k]：从 i到 j的最短路径长度，其中该路径中允许经过的顶点（不包含两端点）编号都 <=k
 
-## 写成程序
+//c[i][j]：从 i到 j的最短路径长度（可将三维压缩成二维）
 
-线性查找（从一端开始逐个检查）可以直接用循环表示。函数找到第一个匹配值就返回下标，扫完整个数组仍未找到时返回 `-1`。
+//kay[i][j]：从 i到 j的最短路径中的最大 k值，用于重建路径
 
-```cpp
-#include <iostream>
-#include <vector>
+void Floyd(int** graph, int** c, int** kay, int n){
 
-int linearSearch(const std::vector<int>& values, int target) {
-    for (int index = 0; index < static_cast<int>(values.size()); ++index) {
-        if (values[index] == target) {
-            return index;
-        }
-    }
-    return -1;
-}
+    //初始状态：对角线为 0，两点间无边为 NoEdge
 
-int main() {
-    const std::vector<int> values{7, 2, 8, 2};
-    const int targets[]{2, 9};
+    for (int i = 1; i <= n; i++){
 
-    for (int target : targets) {
-        int index = linearSearch(values, target);
-        if (index >= 0) {
-            std::cout << target << " 在下标 " << index << '\n';
-        } else {
-            std::cout << "未找到 " << target << '\n';
-        }
-    }
+        for (int j = 1; j <= n; j++){
+
+            c[i][j] = graph[i][j];
+
+            kay[i][j] = 0;
+
+        }
+
+    }
+
+  
+
+    //状态转移
+
+    for (int k = 1; k <= n; k++){
+
+        for (int i = 1; i <= n; i++){
+
+            for (int j = 1; j <= n; j++){
+
+                //注意这里的条件判断：直接 c[i][k]+c[k][j]会溢出，所以要先判断 NoEdge
+
+                if (c[i][k]!=NoEdge && c[k][j]!=NoEdge &&
+
+                    (c[i][j]==NoEdge || c[i][j] > c[i][k]+c[k][j])){
+
+                    c[i][j] = c[i][k]+c[k][j];
+
+                    kay[i][j] = k;
+
+                }
+
+            }
+
+        }
+
+    }
+
 }
 ```
-
-## 什么时候能更快
-
-目标在最右边或根本不存在时，线性查找要检查所有 $n$ 个元素，时间复杂度为 $O(n)$。如果数组已经从小到大排序，就可以利用顺序一次排除一大段候选位置，下一篇的二分查找正是这样做的。
